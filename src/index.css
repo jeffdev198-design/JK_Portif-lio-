@@ -11,15 +11,16 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body {
   background: radial-gradient(120% 80% at 50% -10%, #12203d 0%, var(--void) 60%);
   background-attachment: fixed;
   color: var(--ink);
   font: 400 1.0625rem/1.65 var(--body);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
+/* Evita rolagem horizontal causada pelo halo da lua (clip não quebra o sticky) */
+html, body { overflow-x: clip; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--visor); outline-offset: 3px; border-radius: 2px; }
 .wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
@@ -52,13 +53,19 @@ body::after {
 @keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
 
 /* Cabeçalho */
-.topbar {position: sticky; top: 0; z-index: 10; background: rgba(6, 10, 19, .72);  backdrop-filter: blur(10px);  border-bottom: 1px solid var(--line);}
-header.top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem;}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(6, 10, 19, .72);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+header.top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; }
 .logo { font: 700 1rem var(--display); text-decoration: none; letter-spacing: -.01em; }
 nav ul { list-style: none; padding: 0; display: flex; gap: 1.5rem; }
 nav a { text-decoration: none; color: var(--muted); font-weight: 500; }
 nav a:hover { color: var(--suit); }
-html { scroll-padding-top: 5rem; }
 
 /* Hero */
 .hero { position: relative; padding: 5rem 0 7rem; }
@@ -102,8 +109,8 @@ html { scroll-padding-top: 5rem; }
   bottom: -7rem;
   width: 30rem;
   height: 30rem;
-  /* luz no centro; o leve desvio nas sombras mantém as crateras visíveis */
-  --lx: 100%; --ly: 100%; --dx: -.5; --dy: -.5;
+  /* direção da sombra das crateras (-1 a 1) */
+  --dx: -.5; --dy: -.5;
 }
 .moon-float {
   position: relative;
@@ -142,8 +149,10 @@ html { scroll-padding-top: 5rem; }
   from { box-shadow: 0 0 60px 10px rgba(255, 236, 170, .30), 0 0 160px 40px rgba(255, 220, 130, .14); }
   to   { box-shadow: 0 0 90px 18px rgba(255, 240, 190, .42), 0 0 220px 70px rgba(255, 220, 130, .22); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .moon-float { animation: none; box-shadow: 0 0 80px 14px rgba(255, 236, 170, .35); }
+/* Halo menor para telas pequenas */
+@keyframes moon-glow-sm {
+  from { box-shadow: 0 0 35px 6px rgba(255, 236, 170, .30), 0 0 80px 20px rgba(255, 220, 130, .14); }
+  to   { box-shadow: 0 0 50px 10px rgba(255, 240, 190, .42), 0 0 110px 32px rgba(255, 220, 130, .22); }
 }
 
 /* Seções */
@@ -186,14 +195,56 @@ footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
 
 /* Mobile */
 @media (max-width: 720px) {
+  /* Barra: logo em cima, menu embaixo */
+  header.top { flex-wrap: wrap; gap: .5rem; padding: .75rem 1.5rem; }
+  nav { width: 100%; }
+  nav ul {
+    justify-content: space-between;
+    gap: .75rem;
+    font-size: .9rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* respiro para o contorno de foco não ser cortado */
+    padding: 4px;
+    margin: -4px;
+  }
+  nav ul::-webkit-scrollbar { display: none; }
+  nav a { white-space: nowrap; }
+  html { scroll-padding-top: 7rem; }
+
+  /* Hero: espaço embaixo para a lua */
+  .hero { padding: 3rem 0 4rem; }
+  .hero p { font-size: 1.05rem; }
+
+  /* Lua centralizada, logo abaixo dos botões */
+  .planet {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 16rem;
+    height: 16rem;
+    margin: 3.5rem auto 0;
+  }  
+  .moon-float {
+    animation:
+      moon-float 14s ease-in-out infinite alternate,
+      moon-glow-sm 7s ease-in-out infinite alternate;
+  }
+
+  /* Seções */
+  section { padding: 3rem 0; }
   section > .wrap { grid-template-columns: 1fr; gap: 1rem; }
-  .projects a { grid-template-columns: 1fr; }
+  .projects a { grid-template-columns: 1fr; padding-left: .75rem; }
   .projects .tags { text-align: left; grid-row: 2; }
   .projects p { grid-row: 3; }
-  nav ul { gap: 1rem; }
-  .planet { width: 20rem; height: 20rem; right: -8rem; bottom: -5rem; }
 }
+
+/* Movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   body::after, .status::before { animation: none; }
+  .moon-float { animation: none; box-shadow: 0 0 80px 14px rgba(255, 236, 170, .35); }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 720px) {
+  .moon-float { box-shadow: 0 0 50px 10px rgba(255, 236, 170, .35); }
 }
